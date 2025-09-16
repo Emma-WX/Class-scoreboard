@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>班级积分管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary: #ff7eb9;
+            --secondary: #7afcff;
+            --accent: #feff9c;
+            --light: #fff0f5;
+            --dark: #5c5c5c;
+            --process: #65c7f7;
+            --value-added: #ff9c9c;
+        }
+        
+        body {
+            background-color: #faf3f8;
+            font-family: 'Comic Sans MS', 'Microsoft YaHei', sans-serif;
+            color: var(--dark);
+            padding-top: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            color: white;
+            text-align: center;
+        }
+        
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            border: none;
+            overflow: hidden;
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            font-weight: bold;
+            border-bottom: none;
+        }
+        
+        .btn-custom {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 50px;
+            color: white;
+            padding: 8px 20px;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        
+        .btn-custom:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+            color: white;
+        }
+        
+        .btn-sm {
+            border-radius: 20px;
+            padding: 5px 12px;
+        }
+        
+        .student-item, .prize-item {
+            background-color: var(--light);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            padding: 10px 15px;
+            transition: all 0.3s;
+        }
+        
+        .student-item:hover, .prize-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .score-badge {
+            background: linear-gradient(135deg, var(--accent), var(--primary));
+            border-radius: 20px;
+            padding: 5px 12px;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .process-badge {
+            background: linear-gradient(135deg, var(--process), #0052d4);
+        }
+        
+        .value-added-badge {
+            background: linear-gradient(135deg, var(--value-added), #ff6b6b);
+        }
+        
+        .total-badge {
+            background: linear-gradient(135deg, #ffd166, #ff9e00);
+        }
+        
+        .navbar {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 50px;
+            margin-bottom: 20px;
+        }
+        
+        .nav-link {
+            color: white !important;
+            font-weight: bold;
+            border-radius: 20px;
+            margin: 0 5px;
+            transition: all 0.3s;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-3px);
+        }
+        
+        .tab-content {
+            padding: 20px;
+            background-color: white;
+            border-radius: 0 0 15px 15px;
+        }
+        
+        .class-card {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .class-card:hover {
+            transform: scale(1.03);
+        }
+        
+        .group-item {
+            background-color: #e8f8ff;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .modal-content {
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+        
+        .leaderboard-item {
+            background: linear-gradient(90deg, #fff, #f9f9f9);
+            border-radius: 10px;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .rank {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+        }
+        
+        .rank-1 {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+        }
+        
+        .rank-2 {
+            background: linear-gradient(135deg, #C0C0C0, #A9A9A9);
+        }
+        
+        .rank-3 {
+            background: linear-gradient(135deg, #CD7F32, #8C6B46);
+        }
+        
+        .import-export-box {
+            border: 3px dashed var(--primary);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .import-export-box:hover {
+            background-color: var(--light);
+            transform: scale(1.02);
+        }
+        
+        .animate-bounce {
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+        
+        .stats-box {
+            text-align: center;
+            padding: 15px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #ffd1dc, #ffb6c1);
+            color: white;
+            margin-bottom: 15px;
+        }
+        
+        .time-display {
+            background: linear-gradient(135deg, #a5dee5, #66cdaa);
+            border-radius: 15px;
+            padding: 10px 20px;
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .evaluation-item {
+            background: linear-gradient(135deg, #f0f8ff, #e6e6fa);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 5px solid var(--primary);
+        }
+        
+        .point-history {
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+        
+        .point-item {
+            padding: 5px 10px;
+            border-bottom: 1px dashed #ddd;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 标题区域 -->
+        <div class="header">
+            <h1><i class="fas fa-star me-2"></i>班级积分管理系统<i class="fas fa-star ms-2"></i></h1>
+            <p class="mb-0">增值性评价 + 过程性评价 | 轻松管理多个班级</p>
+        </div>
+        
+        <!-- 时间显示 -->
+        <div class="time-display">
+            <i class="fas fa-clock me-2"></i>
+            <span id="current-time">正在加载时间...</span>
+        </div>
+        
+        <!-- 导航栏 -->
+        <ul class="nav nav-pills navbar justify-content-center">
+            <li class="nav-item">
+                <a class="nav-link active" data-bs-toggle="pill" href="#classes"><i class="fas fa-chalkboard-teacher me-1"></i> 班级管理</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="pill" href="#students"><i class="fas fa-user-graduate me-1"></i> 学生管理</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="pill" href="#points"><i class="fas fa-star me-1"></i> 积分管理</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="pill" href="#rewards"><i class="fas fa-gift me-1"></i> 奖励兑换</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="pill" href="#groups"><i class="fas fa-users me-1"></i> 小组管理</a>
+            </li>
+        </ul>
+        
+        <!-- 内容区域 -->
+        <div class="tab-content">
+            <!-- 班级管理 -->
+            <div id="classes" class="tab-pane active">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>添加新班级</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label">班级名称</label>
+                                    <input type="text" class="form-control" id="className" placeholder="例如：三年级二班">
+                                </div>
+                                <button class="btn btn-custom" id="addClassBtn"><i class="fas fa-plus me-1"></i> 添加班级</button>
+                            </div>
+                        </div>
+                        
+                        <div class="card mt-4">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="fas fa-file-import me-2"></i>导入/导出数据</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="import-export-box" id="importBox">
+                                    <i class="fas fa-file-excel fa-3x mb-3 text-success"></i>
+                                    <h5>点击或拖拽Excel文件到此处导入</h5>
+                                    <p class="text-muted">支持.xlsx格式文件</p>
+                                    <input type="file" id="fileInput" class="d-none" accept=".xlsx, .xls">
+                                </div>
+                                <button class="btn btn-custom w-100" id="exportBtn"><i class="fas fa-file-export me-1"></i> 导出数据到Excel</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="fas fa-chalkboard me-2"></i>班级列表</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="classesList" class="row">
+                                    <!-- 班级卡片将通过JS动态生成 -->
+                                    <div class="col-12 text-center py-4">
+                                        <i class="fas fa-chalkboard fa-3x text-muted mb-3"></i>
+                                        <p class="text-muted">暂无班级，请添加新班级</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 学生管理 -->
+            <div id="students" class="tab-pane fade">
+                <div class="row">
+                    <div class="col-md-5">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="fas fa-user-plus me-2"></i>添加学生</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label">选择班级</label>
+                                    <select class="form-select" id="classSelect">
+                                        <option selected>请先选择班级</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">学生姓名</label>
+                                    <input type="text" class="form-control" id="studentName" placeholder="请输入学生姓名">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">学号</label>
+                                    <input type="number" class="form-control" id="studentId" placeholder="请输入学号（1-50）" min="1" max="50">
+                                </div>
+                                <button class="btn btn-custom" id="addStudentBtn"><i class="fas fa-plus me-1"></i> 添加学生</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-7">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0"><i class="fas fa-list me-2"></i>学生列表</h5>
+                                <div>
+                                    <span class="badge bg-primary" id="studentCount">0</span> 名学生
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div id="studentsList">
+                                    <!-- 学生列表将通过JS动态生成 -->
+                                    <div class="text-center py-4 text-muted">
+                                        <i class="fas fa-user-graduate fa-2x mb-2"></i>
+                                        <p>请选择班级并添加学生</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 积分管理 -->
+            <div id="points" class="tab-pane fade">
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0"><i class="fas fa-star me-2"></i>积分管理</h5>
+                                <select class="form-select w-auto" id="pointsClassSelect">
+                                    <option selected>请选择班级</option>
+                                </select>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>学号</th>
+                                                <th>姓名</th>
+                                                <th>过程性评价</th>
+                                                <th>增值性评价</th>
+                                                <th>总积分</th>
+                                                <th>兑换币</th>
+                                                <th>操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="pointsTable">
+                                            <!-- 积分表格将通过JS动态生成 -->
+                                            <tr>
+                                                <td colspan="7" class="text-center py-4 text-muted">
+                                                    请选择班级查看学生积分
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="fas fa-trophy me-2"></i>积分排行榜</h5>
+                            </div>
+                            <div class="card-body">
+                                <button class="btn btn-custom w-100 mb-3" id="showRankingBtn"><i class="fas fa-chart-line me-1"></i> 显示排行榜</button>
+                                <div id="rankingList">
+                                    <!-- 排行榜将通过JS动态生成 -->
+                                    <div class="text-center py-4 text-muted">
+                                        <i class="fas fa-trophy fa-2x mb-2"></i>
+                                        <p>点击按钮显示积分排行榜</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card mt-4">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="fas fa-cogs me-2"></i>批量操作</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label">选择评价类型</label>
+                                    <select class="form-select" id="batchEvaluationType">
+                                        <option value="process">过程性评价</option>
+                                        <option value="valueAdded">增值性评价</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">积分变化</label>
+                                    <input type="number" class="form-control" id="batchPoints" placeholder="输入正数为加分，负数为减分">
+                                </div>
+                                <button class="btn btn-custom w-100" id="batchPointsBtn"><i class="fas fa-users me-1"></i> 全班统一加减分</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 奖励兑换 -->
+            <div id="rewards" class="tab-pane fade">
+                <div class="row">
+                    <div class="col-md-5">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="fas fa-gift me-2"></i>奖品管理</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label">奖品名称</label>
+                                    <input type="text" class="form-control" id="prizeName" placeholder="例如：铅笔、橡皮等">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">所需兑换币</label>
+                                    <input type="number" class="form-control" id="prizeCost" placeholder="请输入所需兑换币数量" min="1">
+                                </div>
+                                <button class="btn btn-custom" id="addPrizeBtn"><i class="fas fa-plus me-1"></i> 添加奖品</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-7">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0"><i class="fas fa-store me-2"></i>奖品列表</h5>
+                                <div>
+                                    <span class="badge bg-primary" id="prizeCount">0</span> 个奖品
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div id="prizesList">
+                                    <!-- 奖品列表将通过JS动态生成 -->
+                                    <div class="text-center py-4 text-muted">
+                                        <i class="fas fa-gift fa-2x mb-2"></i>
+                                        <p>暂无奖品，请添加奖品</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="fas fa-exchange-alt me-2"></i>兑换奖励</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">选择学生</label>
+                                            <select class="form-select" id="exchangeStudentSelect">
+                                                <option selected>请先选择学生</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">当前兑换币</label>
+                                            <div class="form-control" id="currentCoins">0</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">选择奖品</label>
+                                            <select class="form-select" id="exchangePrizeSelect">
+                                                <option selected>请选择奖品</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">所需兑换币</label>
+                                            <div class="form-control" id="requiredCoins">0</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button class="btn btn-custom w-100" id="exchangeBtn" disabled><i class="fas fa-shopping-cart me-1"></i> 兑换奖励</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 小组管理 -->
+            <div id="groups" class="tab-pane fade">
+                <div class="row">
+                    <div class="col-md-5">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="fas fa-users me-2"></i>小组管理</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label">选择班级</label>
+                                    <select class="form-select" id="groupClassSelect">
+                                        <option selected>请选择班级</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">小组名称</label>
+                                    <input type="text" class="form-control" id="groupName" placeholder="例如：第一小组">
+                                </div>
+                                <div class="d-flex">
+                                    <button class="btn btn-custom me-2" id="addGroupBtn"><i class="fas fa-plus me-1"></i> 添加小组</button>
+                                    <button class="btn btn-custom" id="removeGroupBtn"><i class="fas fa-minus me-1"></i> 删除小组</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card mt-4">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="fas fa-list-ol me-2"></i>小组积分榜</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="groupRanking">
+                                    <!-- 小组积分榜将通过JS动态生成 -->
+                                    <div class="text-center py-4 text-muted">
+                                        <i class="fas fa-users fa-2x mb-2"></i>
+                                        <p>请选择班级查看小组积分榜</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-7">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0"><i class="fas fa-user-friends me-2"></i>小组成员管理</h5>
+                                <select class="form-select w-auto" id="groupSelect">
+                                    <option selected>请先选择小组</option>
+                                    </select>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label">可添加的学生</label>
+                                    <select class="form-select" id="availableStudents">
+                                        <option selected>请选择学生</option>
+                                    </select>
+                                </div>
+                                <button class="btn btn-custom w-100 mb-4" id="addToGroupBtn"><i class="fas fa-user-plus me-1"></i> 添加到小组</button>
+                                
+                                <h6>小组成员</h6>
+                                <div id="groupMembersList">
+                                    <!-- 小组成员列表将通过JS动态生成 -->
+                                    <div class="text-center py-4 text-muted">
+                                        <i class="fas fa-user-plus fa-2x mb-2"></i>
+                                        <p>请选择小组并添加成员</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 积分操作模态框 -->
+    <div class="modal fade" id="pointsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">积分操作</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">选择评价类型</label>
+                        <select class="form-select" id="modalEvaluationType">
+                            <option value="process">过程性评价</option>
+                            <option value="valueAdded">增值性评价</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">选择加分项</label>
+                        <select class="form-select" id="pointsItemSelect">
+                            <!-- 动态生成加分项 -->
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">自定义分值</label>
+                        <input type="number" class="form-control" id="customPoints" placeholder="输入自定义分值">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">备注</label>
+                        <textarea class="form-control" id="pointsNote" rows="2" placeholder="输入加分原因"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-success" id="addPointsBtn">加分</button>
+                    <button type="button" class="btn btn-warning" id="subtractPointsBtn">减分</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 初始化数据
+        let classes = JSON.parse(localStorage.getItem('classes')) || [];
+        let prizes = JSON.parse(localStorage.getItem('prizes')) || [];
+        
+        // 预设的积分项
+        const defaultPointsItems = {
+            process: [
+                { name: "主动回答提问", points: 2 },
+                { name: "主动分享观点", points: 2 },
+                { name: "小组汇报优秀", points: 8 },
+                { name: "实践作业A级", points: 4 },
+                { name: "实践作业B级", points: 3 },
+                { name: "实践作业C级", points: 2 }
+            ],
+            valueAdded: [
+                { name: "课堂考勤", points: 2 },
+                { name: "手机管理", points: 2 },
+                { name: "活力课堂", points: 2 },
+                { name: "课前准备", points: 1 },
+                { name: "笔记达人", points: 1 },
+                { name: "眼神交流", points: 1 },
+                { name: "座位复原", points: 1 },
+                { name: "黑板义工", points: 1 },
+                { name: "双手递物", points: 1 },
+                { name: "文明用语", points: 1 }
+            ]
+        };
+        
+        // 当前选中的学生和班级索引
+        let currentStudentIndex = -1;
+        let currentClassIndex = -1;
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTime();
+            setInterval(updateTime, 1000);
+            
+            renderClasses();
+            updateClassSelects();
+            renderPrizes();
+            initPointsItems();
+            
+            // 添加班级事件
+            document.getElementById('addClassBtn').addEventListener('click', addClass);
+            
+            // 添加学生事件
+            document.getElementById('addStudentBtn').addEventListener('click', addStudent);
+            
+            // 添加奖品事件
+            document.getElementById('addPrizeBtn').addEventListener('click', addPrize);
+            
+            // 显示排行榜事件
+            document.getElementById('showRankingBtn').addEventListener('click', showRanking);
+            
+            // 批量加减分事件
+            document.getElementById('batchPointsBtn').addEventListener('click', batchUpdatePoints);
+            
+            // 班级选择变化事件
+            document.getElementById('classSelect').addEventListener('change', renderStudents);
+            document.getElementById('pointsClassSelect').addEventListener('change', renderPointsTable);
+            document.getElementById('groupClassSelect').addEventListener('change', updateGroupSelect);
+            
+            // 小组选择变化事件
+            document.getElementById('groupSelect').addEventListener('change', renderGroupMembers);
+            
+            // 添加到小组事件
+            document.getElementById('addToGroupBtn').addEventListener('click', addStudentToGroup);
+            
+            // 添加小组事件
+            document.getElementById('addGroupBtn').addEventListener('click', addGroup);
+            
+            // 删除小组事件
+            document.getElementById('removeGroupBtn').addEventListener('click', removeGroup);
+            
+            // 导入Excel事件
+            document.getElementById('importBox').addEventListener('click', function() {
+                document.getElementById('fileInput').click();
+            });
+            
+            document.getElementById('fileInput').addEventListener('change', handleExcelImport);
+            
+            // 导出Excel事件
+            document.getElementById('exportBtn').addEventListener('click', exportToExcel);
+            
+            // 兑换奖品相关事件
+            document.getElementById('exchangeStudentSelect').addEventListener('change', updateExchangeInfo);
+            document.getElementById('exchangePrizeSelect').addEventListener('change', updateExchangeInfo);
+            document.getElementById('exchangeBtn').addEventListener('click', exchangePrize);
+            
+            // 积分操作模态框事件
+            document.getElementById('addPointsBtn').addEventListener('click', function() {
+                updateStudentPoints(true);
+            });
+            
+            document.getElementById('subtractPointsBtn').addEventListener('click', function() {
+                updateStudentPoints(false);
+            });
+            
+            // 积分项选择事件
+            document.getElementById('pointsItemSelect').addEventListener('change', function() {
+                const selectedOption = this.options[this.selectedIndex];
+                if (selectedOption.value !== 'custom') {
+                    document.getElementById('customPoints').value = selectedOption.getAttribute('data-points');
+                }
+            });
+        });
+        
+        // 更新时间显示
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.getFullYear() + '年' + 
+                              (now.getMonth() + 1) + '月' + 
+                              now.getDate() + '日 ' + 
+                              now.getHours() + '点' + 
+                              now.getMinutes() + '分' + 
+                              now.getSeconds() + '秒';
+            document.getElementById('current-time').textContent = timeString;
+        }
+        
+        // 初始化积分项
+        function initPointsItems() {
+            const pointsItemSelect = document.getElementById('pointsItemSelect');
+            pointsItemSelect.innerHTML = '<option value="custom">自定义分值</option>';
+            
+            // 添加过程性评价选项
+            const processGroup = document.createElement('optgroup');
+            processGroup.label = '过程性评价';
+            defaultPointsItems.process.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item.name;
+                option.textContent = `${item.name} (${item.points}分)`;
+                option.setAttribute('data-points', item.points);
+                processGroup.appendChild(option);
+            });
+            pointsItemSelect.appendChild(processGroup);
+            
+            // 添加增值性评价选项
+            const valueAddedGroup = document.createElement('optgroup');
+            valueAddedGroup.label = '增值性评价';
+            defaultPointsItems.valueAdded.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item.name;
+                option.textContent = `${item.name} (${item.points}分)`;
+                option.setAttribute('data-points', item.points);
+                valueAddedGroup.appendChild(option);
+            });
+            pointsItemSelect.appendChild(valueAddedGroup);
+        }
+        
+        // 渲染班级列表
+        function renderClasses() {
+            const classesList = document.getElementById('classesList');
+            classesList.innerHTML = '';
+            
+            if (classes.length === 0) {
+                classesList.innerHTML = `
+                    <div class="col-12 text-center py-4">
+                        <i class="fas fa-chalkboard fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">暂无班级，请添加新班级</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            classes.forEach((cls, index) => {
+                const classCard = document.createElement('div');
+                classCard.className = 'col-md-6 mb-3';
+                classCard.innerHTML = `
+                    <div class="card class-card">
+                        <div class="card-body">
+                            <h5 class="card-title">${cls.name}</h5>
+                            <p class="card-text">${cls.students ? cls.students.length : 0} 名学生</p>
+                            <button class="btn btn-sm btn-custom edit-class" data-index="${index}">
+                                <i class="fas fa-edit me-1"></i> 编辑
+                            </button>
+                            <button class="btn btn-sm btn-danger delete-class" data-index="${index}">
+                                <i class="fas fa-trash me-1"></i> 删除
+                            </button>
+                        </div>
+                    </div>
+                `;
+                classesList.appendChild(classCard);
+            });
+            
+            // 添加编辑和删除事件
+            document.querySelectorAll('.edit-class').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    editClass(index);
+                });
+            });
+            
+            document.querySelectorAll('.delete-class').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    deleteClass(index);
+                });
+            });
+        }
+        
+        // 添加班级
+        function addClass() {
+            const className = document.getElementById('className').value.trim();
+            if (!className) {
+                alert('请输入班级名称');
+                return;
+            }
+            
+            const newClass = {
+                id: Date.now(),
+                name: className,
+                students: [],
+                groups: [],
+                pointsItems: JSON.parse(JSON.stringify(defaultPointsItems))
+            };
+            
+            classes.push(newClass);
+            saveData();
+            renderClasses();
+            updateClassSelects();
+            
+            document.getElementById('className').value = '';
+        }
+        
+        // 编辑班级
+        function editClass(index) {
+            const newName = prompt('请输入新的班级名称：', classes[index].name);
+            if (newName && newName.trim()) {
+                classes[index].name = newName.trim();
+                saveData();
+                renderClasses();
+                updateClassSelects();
+            }
+        }
+        
+        // 删除班级
+        function deleteClass(index) {
+            if (confirm(`确定要删除班级"${classes[index].name}"吗？此操作不可恢复。`)) {
+                classes.splice(index, 1);
+                saveData();
+                renderClasses();
+                updateClassSelects();
+            }
+        }
+        
+        // 更新所有班级选择框
+        function updateClassSelects() {
+            const classSelects = [
+                document.getElementById('classSelect'),
+                document.getElementById('pointsClassSelect'),
+                document.getElementById('groupClassSelect')
+            ];
+            
+            classSelects.forEach(select => {
+                const currentValue = select.value;
+                select.innerHTML = '<option selected>请选择班级</option>';
+                
+                classes.forEach(cls => {
+                    const option = document.createElement('option');
+                    option.value = cls.id;
+                    option.textContent = cls.name;
+                    select.appendChild(option);
+                });
+                
+                // 尝试恢复之前的选择
+                if (currentValue && currentValue !== '请选择班级') {
+                    for (let i = 0; i < select.options.length; i++) {
+                        if (select.options[i].value === currentValue) {
+                            select.selectedIndex = i;
+                            break;
+                        }
+                    }
+                }
+            });
+            
+            // 更新学生选择下拉框
+            updateStudentSelects();
+        }
+        
+        // 添加学生
+        function addStudent() {
+            const classId = document.getElementById('classSelect').value;
+            const studentName = document.getElementById('studentName').value.trim();
+            const studentId = parseInt(document.getElementById('studentId').value);
+            
+            if (!classId || classId === '请选择班级') {
+                alert('请先选择班级');
+                return;
+            }
+            
+            if (!studentName) {
+                alert('请输入学生姓名');
+                return;
+            }
+            
+            if (isNaN(studentId) || studentId < 1 || studentId > 50) {
+                alert('请输入有效的学号（1-50）');
+                return;
+            }
+            
+            const classIndex = classes.findIndex(c => c.id == classId);
+            if (classIndex === -1) {
+                alert('选择的班级不存在');
+                return;
+            }
+            
+            // 检查学号是否已存在
+            if (classes[classIndex].students.some(s => s.id === studentId)) {
+                alert('该学号已存在');
+                return;
+            }
+            
+            const newStudent = {
+                id: studentId,
+                name: studentName,
+                processScore: 0,
+                valueAddedScore: 0,
+                totalScore: 0,
+                coins: 0,
+                processHistory: [],
+                valueAddedHistory: []
+            };
+            
+            classes[classIndex].students.push(newStudent);
+            saveData();
+            renderStudents();
+            updateStudentSelects();
+            
+            document.getElementById('studentName').value = '';
+            document.getElementById('studentId').value = '';
+        }
+        
+        // 渲染学生列表
+        function renderStudents() {
+            const classId = document.getElementById('classSelect').value;
+            const studentsList = document.getElementById('studentsList');
+            const studentCount = document.getElementById('studentCount');
+            
+            studentsList.innerHTML = '';
+            
+            if (!classId || classId === '请选择班级') {
+                studentsList.innerHTML = `
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-user-graduate fa-2x mb-2"></i>
+                        <p>请选择班级查看学生</p>
+                    </div>
+                `;
+                studentCount.textContent = '0';
+                return;
+            }
+            
+            const classIndex = classes.findIndex(c => c.id == classId);
+            if (classIndex === -1 || !classes[classIndex].students.length) {
+                studentsList.innerHTML = `
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-user-graduate fa-2x mb-2"></i>
+                        <p>该班级暂无学生</p>
+                    </div>
+                `;
+                studentCount.textContent = '0';
+                return;
+            }
+            
+            studentCount.textContent = classes[classIndex].students.length;
+            
+            classes[classIndex].students.forEach((student, index) => {
+                const studentItem = document.createElement('div');
+                studentItem.className = 'student-item d-flex justify-content-between align-items-center';
+                studentItem.innerHTML = `
+                    <div>
+                        <strong>${student.id}号：${student.name}</strong>
+                        <div>
+                            <span class="score-badge process-badge">过程：${student.processScore}</span>
+                            <span class="score-badge value-added-badge ms-2">增值：${student.valueAddedScore}</span>
+                            <span class="score-badge total-badge ms-2">总分：${student.totalScore}</span>
+                            <span class="score-badge ms-2" style="background:linear-gradient(135deg, #65c7f7, #0052d4)">兑换币：${student.coins}</span>
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn btn-sm btn-custom edit-student" data-index="${index}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger delete-student" data-index="${index}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                studentsList.appendChild(studentItem);
+            });
+            
+            // 添加编辑和删除事件
+            document.querySelectorAll('.edit-student').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    editStudent(classIndex, index);
+                });
+            });
+            
+            document.querySelectorAll('.delete-student').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    deleteStudent(classIndex, index);
+                });
+            });
+        }
+        
+        // 编辑学生
+        function editStudent(classIndex, studentIndex) {
+            const student = classes[classIndex].students[studentIndex];
+            const newName = prompt('请输入学生姓名：', student.name);
+            if (newName && newName.trim()) {
+                classes[classIndex].students[studentIndex].name = newName.trim();
+                saveData();
+                renderStudents();
+                updateStudentSelects();
+            }
+        }
+        
+        // 删除学生
+        function deleteStudent(classIndex, studentIndex) {
+            const student = classes[classIndex].students[studentIndex];
+            if (confirm(`确定要删除学生"${student.name}"吗？`)) {
+                classes[classIndex].students.splice(studentIndex, 1);
+                
+                // 同时从所有小组中移除该学生
+                classes[classIndex].groups.forEach(group => {
+                    const memberIndex = group.members.indexOf(student.id);
+                    if (memberIndex !== -1) {
+                        group.members.splice(memberIndex, 1);
+                    }
+                });
+                
+                saveData();
+                renderStudents();
+                updateStudentSelects();
+                
+                if (document.getElementById('pointsClassSelect').value == classes[classIndex].id) {
+                    renderPointsTable();
+                }
+            }
+        }
+        
+        // 渲染积分表格
+        function renderPointsTable() {
+            const classId = document.getElementById('pointsClassSelect').value;
+            const pointsTable = document.getElementById('pointsTable');
+            
+            pointsTable.innerHTML = '';
+            
+            if (!classId || classId === '请选择班级') {
+                pointsTable.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">
+                            请选择班级查看学生积分
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            const classIndex = classes.findIndex(c => c.id == classId);
+            if (classIndex === -1 || !classes[classIndex].students.length) {
+                pointsTable.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">
+                            该班级暂无学生
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            classes[classIndex].students.forEach((student, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${student.id}</td>
+                    <td>${student.name}</td>
+                    <td>${student.processScore}</td>
+                    <td>${student.valueAddedScore}</td>
+                    <td>${student.totalScore}</td>
+                    <td>${student.coins}</td>
+                    <td>
+                        <button class="btn btn-sm btn-success points-operation" data-classindex="${classIndex}" data-studentindex="${index}">
+                            <i class="fas fa-pen"></i> 积分操作
+                        </button>
+                    </td>
+                `;
+                pointsTable.appendChild(row);
+            });
+            
+            // 添加积分操作事件
+            document.querySelectorAll('.points-operation').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const classIndex = parseInt(this.getAttribute('data-classindex'));
+                    const studentIndex = parseInt(this.getAttribute('data-studentindex'));
+                    openPointsModal(classIndex, studentIndex);
+                });
+            });
+        }
+        
+        // 打开积分操作模态框
+        function openPointsModal(classIndex, studentIndex) {
+            currentClassIndex = classIndex;
+            currentStudentIndex = studentIndex;
+            
+            const student = classes[classIndex].students[studentIndex];
+            document.getElementById('pointsNote').value = '';
+            document.getElementById('customPoints').value = '';
+            document.getElementById('pointsItemSelect').selectedIndex = 0;
+            
+            const modal = new bootstrap.Modal(document.getElementById('pointsModal'));
+            modal.show();
+        }
+        
+        // 更新学生积分
+        function updateStudentPoints(isAdd) {
+            const evaluationType = document.getElementById('modalEvaluationType').value;
+            const pointsItem = document.getElementById('pointsItemSelect').value;
+            let points = parseInt(document.getElementById('customPoints').value);
+            const note = document.getElementById('pointsNote').value || pointsItem;
+            
+            if (isNaN(points)) {
+                alert('请输入有效的分值');
+                return;
+            }
+            
+            if (!isAdd) {
+                points = -points;
+            }
+            
+            const student = classes[currentClassIndex].students[currentStudentIndex];
+            
+            // 记录历史
+            const historyItem = {
+                date: new Date().toLocaleString(),
+                points: points,
+                reason: note,
+                type: evaluationType
+            };
+            
+            if (evaluationType === 'process') {
+                student.processScore += points;
+                if (student.processScore < 0) student.processScore = 0;
+                student.processHistory.push(historyItem);
+            } else {
+                student.valueAddedScore += points;
+                if (student.valueAddedScore < 0) student.valueAddedScore = 0;
+                student.valueAddedHistory.push(historyItem);
+            }
+            
+            // 计算总积分 (过程性评价*40% + 增值性评价*60%)
+            student.totalScore = Math.round(student.processScore * 0.4 + student.valueAddedScore * 0.6);
+            
+            // 更新兑换币 (1:1转换)
+            student.coins += points;
+            if (student.coins < 0) student.coins = 0;
+            
+            saveData();
+            renderPointsTable();
+            
+            if (document.getElementById('classSelect').value == classes[currentClassIndex].id) {
+                renderStudents();
+            }
+            
+            // 关闭模态框
+            bootstrap.Modal.getInstance(document.getElementById('pointsModal')).hide();
+        }
+        
+        // 批量更新积分
+        function batchUpdatePoints() {
+            const classId = document.getElementById('pointsClassSelect').value;
+            const evaluationType = document.getElementById('batchEvaluationType').value;
+            const points = parseInt(document.getElementById('batchPoints').value);
+            
+            if (!classId || classId === '请选择班级') {
+                alert('请先选择班级');
+                return;
+            }
+            
+            if (isNaN(points)) {
+                alert('请输入有效的积分值');
+                return;
+            }
+            
+            const classIndex = classes.findIndex(c => c.id == classId);
+            if (classIndex === -1 || !classes[classIndex].students.length) {
+                alert('该班级暂无学生');
+                return;
+            }
+            
+            if (confirm(`确定要为全班${points >= 0 ? '加' : '减'}${Math.abs(points)}分吗？`)) {
+                classes[classIndex].students.forEach(student => {
+                    if (evaluationType === 'process') {
+                        student.processScore += points;
+                        if (student.processScore < 0) student.processScore = 0;
+                    } else {
+                        student.valueAddedScore += points;
+                        if (student.valueAddedScore < 0) student.valueAddedScore = 0;
+                    }
+                    
+                    // 计算总积分
+                    student.totalScore = Math.round(student.processScore * 0.4 + student.valueAddedScore * 0.6);
+                    
+                    // 更新兑换币
+                    student.coins += points;
+                    if (student.coins < 0) student.coins = 0;
+                });
+                
+                saveData();
+                renderPointsTable();
+                
+                if (document.getElementById('classSelect').value == classes[classIndex].id) {
+                    renderStudents();
+                }
+                
+                document.getElementById('batchPoints').value = '';
+            }
+        }
+        
+        // 显示积分排行榜
+        function showRanking() {
+            const classId = document.getElementById('pointsClassSelect').value;
+            const rankingList = document.getElementById('rankingList');
+            
+            rankingList.innerHTML = '';
+            
+            if (!classId || classId === '请选择班级') {
+                alert('请先选择班级');
+                return;
+            }
+            
+            const classIndex = classes.findIndex(c => c.id == classId);
+            if (classIndex === -1 || !classes[classIndex].students.length) {
+                alert('该班级暂无学生');
+                return;
+            }
+            
+            // 按总积分排序
+            const sortedStudents = [...classes[classIndex].students].sort((a, b) => b.totalScore - a.totalScore);
+            
+            sortedStudents.forEach((student, index) => {
+                const rankItem = document.createElement('div');
+                rankItem.className = 'leaderboard-item';
+                
+                let rankClass = '';
+                if (index === 0) rankClass = 'rank-1';
+                else if (index === 1) rankClass = 'rank-2';
+                else if (index === 2) rankClass = 'rank-3';
+                
+                rankItem.innerHTML = `
+                    <div class="d-flex align-items-center">
+                        <div class="rank ${rankClass}">${index + 1}</div>
+                        <div class="ms-3">
+                            <strong>${student.name}</strong>
+                            <div>学号：${student.id}</div>
+                        </div>
+                    </div>
+                    <div class="score-badge">${student.totalScore}分</div>
+                `;
+                rankingList.appendChild(rankItem);
+            });
+        }
+        
+        // 渲染奖品列表
+        function renderPrizes() {
+            const prizesList = document.getElementById('prizesList');
+            const prizeCount = document.getElementById('prizeCount');
+            
+            prizesList.innerHTML = '';
+            prizeCount.textContent = prizes.length;
+            
+            if (prizes.length === 0) {
+                prizesList.innerHTML = `
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-gift fa-2x mb-2"></i>
+                        <p>暂无奖品，请添加奖品</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            prizes.forEach((prize, index) => {
+                const prizeItem = document.createElement('div');
+                prizeItem.className = 'prize-item d-flex justify-content-between align-items-center';
+                prizeItem.innerHTML = `
+                    <div>
+                        <strong>${prize.name}</strong>
+                        <div class="score-badge">所需兑换币：${prize.cost}</div>
+                    </div>
+                    <div>
+                        <button class="btn btn-sm btn-custom edit-prize" data-index="${index}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger delete-prize" data-index="${index}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                prizesList.appendChild(prizeItem);
+            });
+            
+            // 更新奖品选择下拉框
+            updatePrizeSelect();
+            
+            // 添加编辑和删除事件
+            document.querySelectorAll('.edit-prize').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    editPrize(index);
+                });
+            });
+            
+            document.querySelectorAll('.delete-prize').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    deletePrize(index);
+                });
+            });
+        }
+        
+        // 添加奖品
+        function addPrize() {
+            const prizeName = document.getElementById('prizeName').value.trim();
+            const prizeCost = parseInt(document.getElementById('prizeCost').value);
+            
+            if (!prizeName) {
+                alert('请输入奖品名称');
+                return;
+            }
+            
+            if (isNaN(prizeCost) || prizeCost < 1) {
+                alert('请输入有效的兑换币数量');
+                return;
+            }
+            
+            const newPrize = {
+                id: Date.now(),
+                name: prizeName,
+                cost: prizeCost
+            };
+            
+            prizes.push(newPrize);
+            saveData();
+            renderPrizes();
+            
+            document.getElementById('prizeName').value = '';
+            document.getElementById('prizeCost').value = '';
+        }
+        
+        // 编辑奖品
+        function editPrize(index) {
+            const prize = prizes[index];
+            const newName = prompt('请输入奖品名称：', prize.name);
+            if (!newName || !newName.trim()) return;
+            
+            const newCost = parseInt(prompt('请输入所需兑换币：', prize.cost));
+            if (isNaN(newCost) || newCost < 1) {
+                alert('请输入有效的兑换币数量');
+                return;
+            }
+            
+            prizes[index].name = newName.trim();
+            prizes[index].cost = newCost;
+            saveData();
+            renderPrizes();
+        }
+        
+        // 删除奖品
+        function deletePrize(index) {
+            if (confirm(`确定要删除奖品"${prizes[index].name}"吗？`)) {
+                prizes.splice(index, 1);
+                saveData();
+                renderPrizes();
+            }
+        }
+        
+        // 更新奖品选择下拉框
+        function updatePrizeSelect() {
+            const prizeSelect = document.getElementById('exchangePrizeSelect');
+            prizeSelect.innerHTML = '<option selected>请选择奖品</option>';
+            
+            prizes.forEach(prize => {
+                const option = document.createElement('option');
+                option.value = prize.id;
+                option.textContent = `${prize.name} (${prize.cost}兑换币)`;
+                prizeSelect.appendChild(option);
+            });
+        }
+        
+        // 更新学生选择下拉框
+        function updateStudentSelects() {
+            const classId = document.getElementById('classSelect').value;
+            const studentSelect = document.getElementById('exchangeStudentSelect');
+            const availableStudents = document.getElementById('availableStudents');
+            
+            studentSelect.innerHTML = '<option selected>请先选择学生</option>';
+            availableStudents.innerHTML = '<option selected>请选择学生</option>';
+            
+            if (!classId || classId === '请选择班级') return;
+            
+            const classIndex = classes.findIndex(c => c.id == classId);
+            if (classIndex === -1 || !classes[classIndex].students.length) return;
+            
+            classes[classIndex].students.forEach(student => {
+                const option1 = document.createElement('option');
+                option1.value = student.id;
+                option1.textContent = `${student.id}号：${student.name}`;
+                option1.setAttribute('data-coins', student.coins);
+                studentSelect.appendChild(option1);
+                
+                const option2 = document.createElement('option');
+                option2.value = student.id;
+                option2.textContent = `${student.id}号：${student.name}`;
+                availableStudents.appendChild(option2);
+            });
+        }
+        
+        // 更新兑换信息
+        function updateExchangeInfo() {
+            const studentSelect = document.getElementById('exchangeStudentSelect');
+            const prizeSelect = document.getElementById('exchangePrizeSelect');
+            const currentCoins = document.getElementById('currentCoins');
+            const requiredCoins = document.getElementById('requiredCoins');
+            const exchangeBtn = document.getElementById('exchangeBtn');
+            
+            if (studentSelect.value && studentSelect.value !== '请先选择学生') {
+                const coins = studentSelect.options[studentSelect.selectedIndex].getAttribute('data-coins');
+                currentCoins.textContent = coins;
+            } else {
+                currentCoins.textContent = '0';
+            }
+            
+            if (prizeSelect.value && prizeSelect.value !== '请选择奖品') {
+                const prize = prizes.find(p => p.id == prizeSelect.value);
+                requiredCoins.textContent = prize ? prize.cost : '0';
+            } else {
+                requiredCoins.textContent = '0';
+            }
+            
+            // 检查是否可以兑换
+            const canExchange = (
+                studentSelect.value && studentSelect.value !== '请先选择学生' &&
+                prizeSelect.value && prizeSelect.value !== '请选择奖品' &&
+                parseInt(currentCoins.textContent) >= parseInt(requiredCoins.textContent)
+            );
+            
+            exchangeBtn.disabled = !canExchange;
+        }
+        
+        // 兑换奖品
+        function exchangePrize() {
+            const studentId = document.getElementById('exchangeStudentSelect').value;
+            const prizeId = document.getElementById('exchangePrizeSelect').value;
+            const classId = document.getElementById('classSelect').value;
+            
+            if (!classId || classId === '请选择班级') {
+                alert('请先选择班级');
+                return;
+            }
+            
+            const classIndex = classes.findIndex(c => c.id == classId);
+            if (classIndex === -1) {
+                alert('班级不存在');
+                return;
+            }
+            
+            const studentIndex = classes[classIndex].students.findIndex(s => s.id == studentId);
+            if (studentIndex === -1) {
+                alert('学生不存在');
+                return;
+            }
+            
+            const prizeIndex = prizes.findIndex(p => p.id == prizeId);
+            if (prizeIndex === -1) {
+                alert('奖品不存在');
+                return;
+            }
+            
+            const student = classes[classIndex].students[studentIndex];
+            const prize = prizes[prizeIndex];
+            
+            if (student.coins < prize.cost) {
+                alert('兑换币不足');
+                return;
+            }
+            
+            if (confirm(`确定要用${prize.cost}兑换币兑换"${prize.name}"吗？`)) {
+                student.coins -= prize.cost;
+                saveData();
+                
+                alert(`兑换成功！${student.name}获得了${prize.name}`);
+                
+                // 更新界面
+                updateExchangeInfo();
+                if (document.getElementById('pointsClassSelect').value == classId) {
+                    renderPointsTable();
+                }
+                renderStudents();
+            }
+        }
+        
+        // 更新小组选择下拉框
+        function updateGroupSelect() {
+            const classId = document.getElementById('groupClassSelect').value;
+            const groupSelect = document.getElementById('groupSelect');
+            
+            groupSelect.innerHTML = '<option selected>请先选择小组</option>';
+            
+            if (!classId || classId === '请选择班级') return;
+            
+            const classIndex = classes.findIndex(c => c.id == classId);
+            if (classIndex === -1 || !classes[classIndex].groups.length) return;
+            
+            classes[classIndex].groups.forEach(group => {
+                const option = document.createElement('option');
+                option.value = group.id;
+                option.textContent = group.name;
+                groupSelect.appendChild(option);
+            });
+            
+            // 渲染小组积分榜
+            renderGroupRanking();
+        }
+        
+        // 添加小组
+        function addGroup() {
+            const classId = document.getElementById('groupClassSelect').value;
+            const groupName = document.getElementById('groupName').value.trim();
+            
+            if (!classId || classId === '请选择班级') {
+                alert('请先选择班级');
+                return;
+            }
+            
+            if (!groupName) {
+                alert('请输入小组名称');
+                return;
+            }
+            
+            const classIndex = classes.findIndex(c => c.id == classId);
+            if (classIndex === -1) {
+                alert('班级不存在');
+                return;
+            }
+            
+            // 初始化班级groups数组（如果不存在）
+            if (!classes[classIndex].groups) {
+                classes[classIndex].groups = [];
+            }
+            
+            const newGroup = {
+                id: Date.now(),
+                name: groupName,
+                members: []
+            };
+            
+            classes[classIndex].groups.push(newGroup);
+            saveData();
+            updateGroupSelect();
+            
+            document.getElementById('groupName').value = '';
+        }
+        
+        // 删除小组
+        function removeGroup() {
+            const classId = document.getElementById('groupClassSelect').value;
+            const groupId = document.getElementById('groupSelect').value;
+            
+            if (!classId || classId === '请选择班级') {
+                alert('请先选择班级');
+                return;
+            }
+            
+            if (!groupId || groupId === '请先选择小组') {
+                alert('请先选择要删除的小组');
+                return;
+            }
+            
+            const classIndex = classes.findIndex(c => c.id == classId);
+            if (classIndex === -1) {
+                alert('班级不存在');
+                return;
+            }
+            
+            const groupIndex = classes[classIndex].groups.findIndex(g => g.id == groupId);
+            if (groupIndex === -1) {
+                alert('小组不存在');
+                return;
+            }
+            
+            const groupName = classes[classIndex].groups[groupIndex].name;
+            
+            if (confirm(`确定要删除小组"${groupName}"吗？`)) {
+                classes[classIndex].groups.splice(groupIndex, 1);
+                saveData();
+                updateGroupSelect();
+                document.getElementById('groupMembersList').innerHTML = `
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-user-plus fa-2x mb-2"></i>
+                        <p>请选择小组并添加成员</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // 渲染小组成员
+        function renderGroupMembers() {
+            const classId = document.getElementById('groupClassSelect').value;
+            const groupId = document.getElementById('groupSelect').value;
+            const groupMembersList = document.getElementById('groupMembersList');
+            
+            groupMembersList.innerHTML = '';
+            
+            if (!classId || classId === '请选择班级' || !groupId || groupId === '请先选择小组') {
+                groupMembersList.innerHTML = `
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-user-plus fa-2x mb-2"></i>
+                        <p>请选择小组并添加成员</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const classIndex = classes.findIndex(c => c.id == classId);
+            if (classIndex === -1) {
+                alert('班级不存在');
+                return;
+            }
+            
+            const groupIndex = classes[classIndex].groups.findIndex(g => g.id == groupId);
+            if (groupIndex === -1) {
+                alert('小组不存在');
+                return;
+            }
+            
+            const group = classes[classIndex].groups[groupIndex];
+            
+            if (!group.members || group.members.length === 0) {
+                groupMembersList.innerHTML = `
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-user-plus fa-2x mb-2"></i>
+                        <p>该小组暂无成员</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            group.members.forEach(memberId => {
+                const student = classes[classIndex].students.find(s => s.id == memberId);
+                if (student) {
+                    const memberItem = document.createElement('div');
+                    memberItem.className = 'student-item d-flex justify-content-between align-items-center';
+                    memberItem.innerHTML = `
+                        <div>
+                            <strong>${student.id}号：${student.name}</strong>
+                            <div class="score-badge">积分：${student.totalScore}</div>
+                        </div>
+                        <button class="btn btn-sm btn-danger remove-member" data-id="${student.id}">
+                            <i class="fas fa-user-minus"></i>
+                        </button>
+                    `;
+                    groupMembersList.appendChild(memberItem);
+                }
+            });
+            
+            // 添加移除成员事件
+            document.querySelectorAll('.remove-member').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const memberId = parseInt(this.getAttribute('data-id'));
+                    removeStudentFromGroup(classIndex, groupIndex, memberId);
+                });
+            });
+        }
+        
+        // 添加学生到小组
+        function addStudentToGroup() {
+            const classId = document.getElementById('groupClassSelect').value;
+            const groupId = document.getElementById('groupSelect').value;
+            const studentId = document.getElementById('availableStudents').value;
+            
+            if (!classId || classId === '请选择班级') {
+                alert('请先选择班级');
+                return;
+            }
+            
+            if (!groupId || groupId === '请先选择小组') {
+                alert('请先选择小组');
+                return;
+            }
+            
+            if (!studentId || studentId === '请选择学生') {
+                alert('请先选择学生');
+                return;
+            }
+            
+            const classIndex = classes.findIndex(c => c.id == classId);
+            if (classIndex === -1) {
+                alert('班级不存在');
+                return;
+            }
+            
+            const groupIndex = classes[classIndex].groups.findIndex(g => g.id == groupId);
+            if (groupIndex === -1) {
+                alert('小组不存在');
+                return;
+            }
+            
+            // 检查学生是否已在小组中
+            if (classes[classIndex].groups[groupIndex].members.includes(parseInt(studentId))) {
+                alert('该学生已在小组中');
+                return;
+            }
+            
+            classes[classIndex].groups[groupIndex].members.push(parseInt(studentId));
+            saveData();
+            renderGroupMembers();
+            renderGroupRanking();
+        }
+        
+        // 从小组中移除学生
+        function removeStudentFromGroup(classIndex, groupIndex, studentId) {
+            const group = classes[classIndex].groups[groupIndex];
+            const studentIndex = group.members.indexOf(studentId);
+            
+            if (studentIndex !== -1) {
+                group.members.splice(studentIndex, 1);
+                saveData();
+                renderGroupMembers();
+                renderGroupRanking();
+            }
+        }
+        
+        // 渲染小组积分榜
+        function renderGroupRanking() {
+            const classId = document.getElementById('groupClassSelect').value;
+            const groupRanking = document.getElementById('groupRanking');
+            
+            groupRanking.innerHTML = '';
+            
+            if (!classId || classId === '请选择班级') {
+                groupRanking.innerHTML = `
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-users fa-2x mb-2"></i>
+                        <p>请选择班级查看小组积分榜</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const classIndex = classes.findIndex(c => c.id == classId);
+            if (classIndex === -1 || !classes[classIndex].groups || !classes[classIndex].groups.length) {
+                groupRanking.innerHTML = `
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-users fa-2x mb-2"></i>
+                        <p>该班级暂无小组</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // 计算每个小组的总积分
+            const groupsWithScores = classes[classIndex].groups.map(group => {
+                let totalScore = 0;
+                if (group.members && group.members.length) {
+                    group.members.forEach(memberId => {
+                        const student = classes[classIndex].students.find(s => s.id == memberId);
+                        if (student) {
+                            totalScore += student.totalScore;
+                        }
+                    });
+                }
+                return {
+                    name: group.name,
+                    score: totalScore,
+                    memberCount: group.members ? group.members.length : 0
+                };
+            });
+            
+            // 按积分排序
+            groupsWithScores.sort((a, b) => b.score - a.score);
+            
+            groupsWithScores.forEach((group, index) => {
+                const groupItem = document.createElement('div');
+                groupItem.className = 'leaderboard-item';
+                
+                let rankClass = '';
+                if (index === 0) rankClass = 'rank-1';
+                else if (index === 1) rankClass = 'rank-2';
+                else if (index === 2) rankClass = 'rank-3';
+                
+                groupItem.innerHTML = `
+                    <div class="d-flex align-items-center">
+                        <div class="rank ${rankClass}">${index + 1}</div>
+                        <div class="ms-3">
+                            <strong>${group.name}</strong>
+                            <div>${group.memberCount}名成员</div>
+                        </div>
+                    </div>
+                    <div class="score-badge">${group.score}分</div>
+                `;
+                groupRanking.appendChild(groupItem);
+            });
+        }
+        
+        // 处理Excel导入
+        function handleExcelImport(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                
+                // 假设第一个工作表包含学生数据
+                const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+                const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                
+                if (jsonData.length === 0) {
+                    alert('Excel文件中没有数据');
+                    return;
+                }
+                
+                // 提示用户选择班级或创建新班级
+                const className = prompt('请输入班级名称（如果是新班级）或选择现有班级：');
+                if (!className) return;
+                
+                let classIndex = classes.findIndex(c => c.name === className);
+                
+                // 如果班级不存在，创建新班级
+                if (classIndex === -1) {
+                    const newClass = {
+                        id: Date.now(),
+                        name: className,
+                        students: [],
+                        groups: [],
+                        pointsItems: JSON.parse(JSON.stringify(defaultPointsItems))
+                    };
+                    classes.push(newClass);
+                    classIndex = classes.length - 1;
+                }
+                
+                // 处理导入的学生数据
+                jsonData.forEach(row => {
+                    // 尝试从行数据中提取学号和姓名
+                    let studentId, studentName;
+                    
+                    // 尝试不同的可能列名
+                    if (row['学号'] !== undefined) {
+                        studentId = row['学号'];
+                        studentName = row['姓名'];
+                    } else if (row['id'] !== undefined) {
+                        studentId = row['id'];
+                        studentName = row['name'];
+                    } else {
+                        // 尝试获取第一列和第二列
+                        const keys = Object.keys(row);
+                        if (keys.length >= 2) {
+                            studentId = row[keys[0]];
+                            studentName = row[keys[1]];
+                        }
+                    }
+                    
+                    // 如果成功提取到数据，添加学生
+                    if (studentId !== undefined && studentName !== undefined) {
+                        // 检查学号是否已存在
+                        if (!classes[classIndex].students.some(s => s.id == studentId)) {
+                            classes[classIndex].students.push({
+                                id: studentId,
+                                name: studentName,
+                                processScore: 0,
+                                valueAddedScore: 0,
+                                totalScore: 0,
+                                coins: 0,
+                                processHistory: [],
+                                valueAddedHistory: []
+                            });
+                        }
+                    }
+                });
+                
+                saveData();
+                renderClasses();
+                updateClassSelects();
+                
+                alert(`成功导入${jsonData.length}条学生数据到班级"${className}"`);
+                
+                // 重置文件输入
+                document.getElementById('fileInput').value = '';
+            };
+            reader.readAsArrayBuffer(file);
+        }
+        
+        // 导出到Excel
+        function exportToExcel() {
+            const classId = document.getElementById('pointsClassSelect').value;
+            
+            if (!classId || classId === '请选择班级') {
+                alert('请先选择要导出的班级');
+                return;
+            }
+            
+            const classIndex = classes.findIndex(c => c.id == classId);
+            if (classIndex === -1 || !classes[classIndex].students.length) {
+                alert('该班级没有学生数据可导出');
+                return;
+            }
+            
+            // 准备导出数据
+            const exportData = classes[classIndex].students.map(student => ({
+                '学号': student.id,
+                '姓名': student.name,
+                '过程性评价积分': student.processScore,
+                '增值性评价积分': student.valueAddedScore,
+                '总积分': student.totalScore,
+                '兑换币': student.coins
+            }));
+            
+            // 创建工作簿和工作表
+            const worksheet = XLSX.utils.json_to_sheet(exportData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, '学生积分');
+            
+            // 生成Excel文件并下载
+            const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+            const blob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${classes[classIndex].name}学生积分.xlsx`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        
+        // 保存数据到localStorage
+        function saveData() {
+            localStorage.setItem('classes', JSON.stringify(classes));
+            localStorage.setItem('prizes', JSON.stringify(prizes));
+        }
+    </script>
+</body>
+</html>
